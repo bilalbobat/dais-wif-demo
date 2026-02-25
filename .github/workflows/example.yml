@@ -30,10 +30,9 @@ jobs:
     uses: databricks/setup-cli@main
 
   - name: Find users that created tokens that do not expire
-    run |
-        databricks api post /api/2.0/sql/statements --json \
-        '{
-          "warehouse_id": "9fa",
-			    "statement": "select event_time, request_params.userId, request_params.tokenHash from system.access.audit"
-        }' | \
-		    jq -r '.result.data_array[] | "WARNING: Unexpiring personal access token created by UserId \(.[1]) at \(.[0]) with token hash \(.[2][0:16])"'
+	run |
+	databricks api post /api/2.0/sql/statements --json \
+		'{
+"warehouse_id": "9fa",
+			"statement": "select event_time, request_params.userId, request_params.tokenHash from system.access.audit where acton_name=\"generatedTokens\" and request_params.tokenExpirationTime=1;"}' | \
+		    jq -r '.result.data_array[] | "WARNING: Unexpiring personal access token created by UserId \(.[1]) at \(.[0]) with token hash \(.[2][0:16])}"'
